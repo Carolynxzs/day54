@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高频词 Day 54 跟读音频</title>
+  <style>
+    :root {
+      --bg: #f1f8f4; --card: #ffffff; --pri: #4caf84;
+      --pri-lt: #e8f5ee; --txt: #2e3b32; --txt2: #5e6b61;
+      --border: #d4e3d8; --shadow: 0 2px 12px rgba(0,0,0,0.06);
+      --rad: 16px; --rad-sm: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg); color: var(--txt);
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 16px; padding-bottom: 100px;
+    }
+    .nav-bar {
+      width: 100%; max-width: 500px; display: flex; align-items: center;
+      justify-content: center; background: var(--card); border-radius: var(--rad);
+      padding: 12px 16px; margin-bottom: 20px; box-shadow: var(--shadow); gap: 20px;
+      position: sticky; top: 16px; z-index: 10;
+    }
+    .day-title { font-size: 1.3rem; font-weight: 600; min-width: 180px; text-align: center; }
+    .hint {
+      width: 100%; max-width: 500px; background: #fff9e0; color: #7b6e2f;
+      font-size: 0.95rem; text-align: center; padding: 10px 16px;
+      border-radius: 10px; margin-bottom: 16px; border: 1px solid #f0e5b0;
+    }
+    .card {
+      width: 100%; max-width: 500px; background: var(--card);
+      border-radius: var(--rad); padding: 20px 18px;
+      box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    .ctrl-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .ctrl-btn {
+      background: var(--pri-lt); border: none; border-radius: 50%;
+      width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 18px; color: var(--pri); transition: 0.25s;
+    }
+    .ctrl-btn:hover { background: var(--pri); color: #fff; }
+    .play-btn { width: 50px; height: 50px; font-size: 22px; background: var(--pri); color: #fff; }
+    .play-btn:hover { background: #3d9b6d; }
+    .time { font-size: 0.85rem; color: var(--txt2); margin-left: auto; white-space: nowrap; }
+    .status-box {
+      min-height: 20px; padding: 6px 10px; border-radius: 6px;
+      font-size: 0.8rem; margin-bottom: 8px; text-align: center;
+      background: #f0f9f4; color: #27ae60; display: none;
+      word-break: break-all; line-height: 1.4;
+    }
+    .status-box.error { background: #fdf2f2; color: #e74c3c; }
+    .prog-cont { width: 100%; height: 6px; background: #e0ebe4; border-radius: 3px; cursor: pointer; }
+    .prog-fill { height: 100%; border-radius: 3px; background: var(--pri); width: 0%; transition: width 0.1s; }
+    .section-title { font-size: 1rem; font-weight: 600; color: var(--pri); margin: 14px 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--pri-lt); }
+    .sentences-cont {
+      max-height: 280px; overflow-y: auto; padding-right: 4px;
+      border: 1px solid var(--border); border-radius: var(--rad-sm); background: #fafdfb;
+    }
+    .sentence-item { padding: 12px 14px; border-bottom: 1px solid #edf3ef; cursor: pointer; }
+    .sentence-item:last-child { border-bottom: none; }
+    .sentence-item:hover { background: var(--pri-lt); }
+    .sentence-original { font-size: 1rem; margin-bottom: 2px; }
+    .sentence-translation { font-size: 0.9rem; color: var(--txt2); }
+    .mini-player {
+      position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card);
+      border-top: 1px solid var(--border); box-shadow: 0 -4px 12px rgba(0,0,0,0.04);
+      padding: 10px 16px; display: none; align-items: center; justify-content: space-between;
+      z-index: 20;
+    }
+    .mini-player.visible { display: flex; }
+    .mini-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .mini-play-btn {
+      background: var(--pri); border: none; border-radius: 50%;
+      width: 34px; height: 34px; color: #fff; font-size: 16px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .mini-prog { flex: 1; height: 4px; background: #e0ebe4; border-radius: 2px; cursor: pointer; margin: 0 8px; }
+    .mini-prog-fill { height: 100%; border-radius: 2px; background: var(--pri); width: 0%; }
+    .mini-time { font-size: 0.8rem; color: var(--txt2); white-space: nowrap; }
+    audio { display: none; }
+  
+        .footer-mark {
+            width: 100%; max-width: 500px; text-align: center;
+            padding: 20px 18px; margin-top: 20px;
+            background: #ffffff; border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            color: #5e6b61; font-size: 0.9rem; line-height: 1.6;
+        }
+        .footer-mark-line2 {
+            color: #c0392b;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+</style>
+</head>
+<body>
+  <div class="nav-bar">
+    <span class="day-title" id="dayTitle"></span>
+  </div>
+  <div class="hint">🔊 在间隙跟读或重复英文哦！</div>
+  <div class="card" id="mainPlayerCard">
+    <div style="margin-bottom:16px">
+      <div class="ctrl-row">
+        <button class="ctrl-btn" id="rewindBtn" title="后退15秒">&#9167;</button>
+        <button class="ctrl-btn play-btn" id="playPauseBtn">&#9654;</button>
+        <button class="ctrl-btn" id="forwardBtn" title="前进15秒">&#9166;</button>
+        <span class="time" id="timeDisplay">0:00 / 0:00</span>
+      </div>
+      <div class="status-box" id="statusText"></div>
+      <div class="prog-cont" id="progressBar"><div class="prog-fill" id="progressFill"></div></div>
+    </div>
+    <audio id="audioElement" preload="metadata"></audio>
+    <div class="sentences-cont" id="sentencesContainer"></div>
+  </div>
+  <div class="mini-player" id="miniPlayer">
+    <div class="mini-left">
+      <button class="mini-play-btn" id="miniPlayPauseBtn">&#9654;</button>
+      <div class="mini-prog" id="miniProgressBar"><div class="mini-prog-fill" id="miniProgressFill"></div></div>
+      <span class="mini-time" id="miniTimeDisplay">0:00</span>
+    </div>
+  </div>
+  <script>
+  var dayData = {
+    "title": "高频词 Day 54",
+    "audioSrc": "Day54_audio.mp3",
+    "words": [
+        { "original": "chain", "translation": "链；一连串" },
+        { "original": "rough", "translation": "粗糙的；粗暴的" },
+        { "original": "anyway", "translation": "无论如何；总之" },
+        { "original": "aim", "translation": "目标；瞄准" },
+        { "original": "trader", "translation": "商人；商船" },
+        { "original": "theater", "translation": "剧场；戏院" },
+        { "original": "base", "translation": "底部；基础" },
+        { "original": "weigh", "translation": "称重；衡量" },
+        { "original": "digital", "translation": "数字的；数码的" },
+        { "original": "flash", "translation": "闪光；闪现" },
+        { "original": "passport", "translation": "护照" }
+    ],
+    "sentences1": [
+        { "original": "I am tired, but I will go to the park anyway.", "translation": "我累了，\n但无论如何我会去公园" },
+        { "original": "There is a new film showing at the theater today.", "translation": "今天剧院有新电影上映" },
+        { "original": "A good education gives you a strong base for life.", "translation": "良好的教育为你的生活打下坚实的基础" },
+        { "original": "You need a passport to travel to another country.", "translation": "去另一个国家旅行你需要护照" },
+        { "original": "Please weigh the apples on the scale.", "translation": "请在秤上称一下苹果的重量" },
+        { "original": "The sea is very rough and dangerous for boats today.", "translation": "今天海上风浪很大，\n对船只很危险" },
+        { "original": "A flash of lightning lit up the dark sky.", "translation": "一道闪电照亮了漆黑的天空" },
+        { "original": "The bike chain is broken and needs to be fixed.", "translation": "自行车链条断了，\n需要修理" },
+        { "original": "My aim is to become a doctor in the future.", "translation": "我的目标是将来成为一名医生" },
+        { "original": "The trader sold spices from distant lands.", "translation": "那个商人卖来自远方的香料" },
+        { "original": "I don't know the exact time when the train arrives.", "translation": "我不知道火车到达的精确时间" },
+        { "original": "I bought a new digital camera for the school trip.", "translation": "我为学校旅行买了一个新的数码相机" }
+    ],
+    "sentences2": [
+        { "original": "Anyway, I went to the theater.", "translation": "" },
+        { "original": "It is the base for art lovers.", "translation": "" },
+        { "original": "I forgot my passport, but a kind trader helped me weigh the ticket options.", "translation": "" },
+        { "original": "The sea looked rough outside.", "translation": "" },
+        { "original": "A bright flash lit up the stage.", "translation": "" },
+        { "original": "A golden chain lay on the ground.", "translation": "" },
+        { "original": "The hero's aim was true.", "translation": "" },
+        { "original": "The exact moment was captured by a digital screen.", "translation": "" }
+    ]
+  };
+
+(function() {
+  var audio = document.getElementById("audioElement");
+  var playBtn = document.getElementById("playPauseBtn");
+  var rewindBtn = document.getElementById("rewindBtn");
+  var forwardBtn = document.getElementById("forwardBtn");
+  var progressBar = document.getElementById("progressBar");
+  var progressFill = document.getElementById("progressFill");
+  var timeDisplay = document.getElementById("timeDisplay");
+  var container = document.getElementById("sentencesContainer");
+  var dayTitleEl = document.getElementById("dayTitle");
+  var miniPlayer = document.getElementById("miniPlayer");
+  var miniPlayBtn = document.getElementById("miniPlayPauseBtn");
+  var miniBar = document.getElementById("miniProgressBar");
+  var miniFill = document.getElementById("miniProgressFill");
+  var miniTime = document.getElementById("miniTimeDisplay");
+  var mainCard = document.getElementById("mainPlayerCard");
+  var statusEl = document.getElementById("statusText");
+
+  var words = dayData.words || [];
+  var sentences1 = dayData.sentences1 || [];
+  var sentences2 = dayData.sentences2 || [];
+  var isPlaying = false;
+  var audioReady = false;
+  var audioError = false;
+
+  dayTitleEl.textContent = dayData.title;
+
+  // 关键修复：对中文文件名进行 URL 编码
+  function getAudioUrl(raw) {
+    if (!raw) return "";
+    // 如果是完整路径或已编码，直接返回
+    var parts = raw.split("/");
+    var last = parts[parts.length - 1];
+    // 对文件名部分进行编码，保留扩展名
+    var encoded = "";
+    for (var i = 0; i < parts.length; i++) {
+      if (i > 0) encoded += "/";
+      encoded += encodeURIComponent(parts[i]);
+    }
+    return encoded;
+  }
+
+  var rawSrc = dayData.audioSrc;
+  audio.src = getAudioUrl(rawSrc);
+  console.log("音频源设置为：", audio.src);
+
+  function fmt(s) {
+    if (isNaN(s)) return "0:00";
+    var m = Math.floor(s / 60), ss = Math.floor(s % 60);
+    return m + ":" + (ss < 10 ? "0" : "") + ss;
+  }
+
+  function updateBtn() {
+    var t = isPlaying ? "⏸" : "▶";
+    playBtn.textContent = t;
+    miniPlayBtn.textContent = t;
+  }
+
+  function showStatus(msg, isError) {
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    statusEl.style.color = isError ? "#e74c3c" : "#27ae60";
+    statusEl.style.display = msg ? "block" : "none";
+  }
+
+  function togglePlay() {
+    if (!rawSrc) {
+      alert("未配置音频文件名！");
+      return;
+    }
+    if (audioError) {
+      alert("音频加载失败！\n\n请确保以下文件存在于 HTML 同一文件夹中：\n" + rawSrc + "\n\n当前音频路径：" + audio.src + "\n\n请检查文件是否存在，以及文件名是否完全一致（包括中文）。");
+      return;
+    }
+    if (isPlaying) {
+      audio.pause();
+    } else {
+      if (!audioReady) {
+        showStatus("音频加载中，请稍候...");
+        audio.load();
+      }
+      var p = audio.play();
+      if (p && typeof p.then === "function") {
+        p.catch(function(e) {
+          var errDetail = "";
+          if (audio.error) {
+            switch(audio.error.code) {
+              case 1: errDetail = "用户中止了播放"; break;
+              case 2: errDetail = "网络错误，无法加载音频文件"; break;
+              case 3: errDetail = "音频解码失败，文件可能损坏"; break;
+              case 4: errDetail = "音频格式不支持或文件不存在"; break;
+              default: errDetail = "未知错误(code:" + audio.error.code + ")";
+            }
+          }
+          var fullMsg = "播放失败：" + (e.message || "") + " | " + errDetail + "\n音频路径：" + audio.src;
+          showStatus(fullMsg, true);
+          console.error("播放错误：", e, "audio.error:", audio.error);
+        });
+      }
+    }
+  }
+
+  function skip(sec) {
+    if (!audio.duration) { showStatus("请先播放音频"); return; }
+    audio.currentTime = Math.min(Math.max(audio.currentTime + sec, 0), audio.duration);
+  }
+
+  function render() {
+    var html = "";
+    if (words.length > 0) {
+      html += '<div class="section-title">任务一：单词</div>';
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        html += '<div class="sentence-item"><div class="sentence-original">' + esc(w.original) + '</div><div class="sentence-translation">' + esc(w.translation) + '</div></div>';
+      }
+    }
+    if (sentences1.length > 0) {
+      html += '<div class="section-title">任务二：语境练习1</div>';
+      for (var i = 0; i < sentences1.length; i++) {
+        var s = sentences1[i];
+        html += '<div class="sentence-item"><div class="sentence-original">' + esc(s.original) + '</div><div class="sentence-translation">' + esc(s.translation) + '</div></div>';
+      }
+    }
+    if (sentences2.length > 0) {
+      html += '<div class="section-title">任务三：语境练习2</div>';
+      for (var i = 0; i < sentences2.length; i++) {
+        html += '<div class="sentence-item"><div class="sentence-original">' + esc(sentences2[i].original) + '</div></div>';
+      }
+    }
+    if (!html) html = '<p style="padding:20px;text-align:center;color:#888;">暂无内容</p>';
+    container.innerHTML = html;
+  }
+
+  function esc(s) {
+    var d = document.createElement("div");
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function updateProgress() {
+    var cur = audio.currentTime || 0, dur = audio.duration || 0;
+    var pct = dur ? (cur / dur * 100) : 0;
+    progressFill.style.width = pct + "%";
+    miniFill.style.width = pct + "%";
+    timeDisplay.textContent = fmt(cur) + " / " + fmt(dur);
+    miniTime.textContent = fmt(cur);
+  }
+
+  function setProg(e, bar) {
+    if (!audio.duration) { showStatus("请先播放音频"); return; }
+    var rect = bar.getBoundingClientRect();
+    var pct = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+    audio.currentTime = pct * audio.duration;
+  }
+
+  function checkMini() {
+    if (!mainCard) return;
+    var r = mainCard.getBoundingClientRect();
+    miniPlayer.classList.toggle("visible", r.bottom <= 0 || r.top >= window.innerHeight);
+  }
+
+  // 音频事件监听 - 详细诊断
+  audio.addEventListener("canplay", function() {
+    audioReady = true; audioError = false;
+    showStatus("音频已就绪，可以播放");
+    console.log("音频可以播放，duration:", audio.duration);
+  });
+  audio.addEventListener("canplaythrough", function() {
+    audioReady = true; audioError = false;
+    console.log("音频可以流畅播放");
+  });
+  audio.addEventListener("loadstart", function() {
+    showStatus("开始加载音频文件...");
+    console.log("开始加载：", audio.src);
+  });
+  audio.addEventListener("loadeddata", function() {
+    console.log("音频数据已加载，duration:", audio.duration);
+  });
+  audio.addEventListener("loadedmetadata", function() {
+    audioReady = true; audioError = false;
+    showStatus("音频元数据已加载，时长：" + fmt(audio.duration));
+    updateProgress();
+    console.log("元数据加载完成，时长:", audio.duration);
+  });
+  audio.addEventListener("error", function() {
+    audioReady = false; audioError = true;
+    var errMsg = "音频加载失败！";
+    if (audio.error) {
+      switch(audio.error.code) {
+        case 1: errMsg += "（用户中止）"; break;
+        case 2: errMsg += "（网络错误，可能是文件路径问题）"; break;
+        case 3: errMsg += "（解码失败，文件可能损坏）"; break;
+        case 4: errMsg += "（文件不存在或格式不支持）"; break;
+        default: errMsg += "（未知错误）";
+      }
+    }
+    errMsg += "\n文件路径：" + audio.src;
+    showStatus(errMsg, true);
+    console.error("音频错误 code=" + (audio.error ? audio.error.code : "null"), audio.error);
+  });
+  audio.addEventListener("stalled", function() {
+    console.warn("音频加载停滞");
+    showStatus("音频加载停滞，请检查文件是否存在", true);
+  });
+  audio.addEventListener("play", function() { isPlaying = true; updateBtn(); showStatus(""); });
+  audio.addEventListener("pause", function() { isPlaying = false; updateBtn(); });
+  audio.addEventListener("ended", function() { isPlaying = false; updateBtn(); });
+  audio.addEventListener("timeupdate", updateProgress);
+
+  playBtn.addEventListener("click", togglePlay);
+  miniPlayBtn.addEventListener("click", togglePlay);
+  rewindBtn.addEventListener("click", function() { skip(-15); });
+  forwardBtn.addEventListener("click", function() { skip(15); });
+  progressBar.addEventListener("click", function(e) { setProg(e, progressBar); });
+  miniBar.addEventListener("click", function(e) { setProg(e, miniBar); });
+  window.addEventListener("scroll", checkMini);
+  window.addEventListener("resize", checkMini);
+
+  render();
+  setTimeout(checkMini, 100);
+})();
+  </script>
+
+    <div class="footer-mark">
+        <div>Carolyn教英语📖原创资料</div>
+        <div class="footer-mark-line2">内部资料 严禁外传</div>
+    </div>
+
+</body>
+</html>
